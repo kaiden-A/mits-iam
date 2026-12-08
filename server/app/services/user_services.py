@@ -46,9 +46,10 @@ def list_users(
     query: str,
     offset: int,
     limit: int,
+    include_apps: bool,
 ) -> tuple[list[UserPublic], int]:
     users, total = zitadel.list_users(query, offset=offset, limit=limit)
-    apps, _ = app_services.sync_apps(db, zitadel, settings)
+    apps = app_services.sync_apps(db, zitadel, settings)[0] if include_apps else []
 
     try:
         auths = zitadel.list_authorizations()
@@ -75,12 +76,14 @@ def get_user(
     zitadel: ZitadelClient,
     settings: Settings,
     user_id: str,
+    *,
+    include_apps: bool,
 ) -> UserPublic:
     user = zitadel.get_user(user_id)
     if user.get("isMachine"):
         raise NotFoundError("Pengguna tidak dijumpai.")
     roles = zitadel.get_user_roles(user_id)
-    apps, _ = app_services.sync_apps(db, zitadel, settings)
+    apps = app_services.sync_apps(db, zitadel, settings)[0] if include_apps else []
     return _public(db, zitadel, settings, user, roles, apps)
 
 
@@ -110,7 +113,9 @@ def create_user(
         target_name=payload.name,
         meta={"email": str(payload.email), "roles": role_keys},
     )
-    return get_user(db, zitadel, settings, user_id)
+    return get_user(
+        db, zitadel, settings, user_id, include_apps=actor_is_super_admin
+    )
 
 
 def set_user_roles(
@@ -138,7 +143,9 @@ def set_user_roles(
         target_name="",
         meta={"before": before, "after": role_keys},
     )
-    user = get_user(db, zitadel, settings, user_id)
+    user = get_user(
+        db, zitadel, settings, user_id, include_apps=actor_is_super_admin
+    )
     return UserRolesOut(userId=user_id, roles=user.roles, apps=user.apps)
 
 

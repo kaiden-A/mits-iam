@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/bits";
 import { Page, PageHeader, SectionCard } from "@/components/ui/page";
 import { roleName } from "@/lib/format";
-import { useRoles, useUsers } from "@/lib/queries";
+import { useMe, useRoles, useUsers } from "@/lib/queries";
 
 const LIMIT = 20;
 
@@ -31,6 +31,8 @@ export default function UsersPage() {
   const [offset, setOffset] = useState(0);
   const users = useUsers(deferredQ, offset, LIMIT);
   const roles = useRoles();
+  const me = useMe();
+  const canSeeApps = Boolean(me.data?.isSuperAdmin);
   const roleList = roles.data?.roles ?? [];
 
   const total = users.data?.total ?? 0;
@@ -129,7 +131,7 @@ export default function UsersPage() {
                     <th>Pengguna</th>
                     <th>Status</th>
                     <th>Jawatan</th>
-                    <th>Akses aplikasi</th>
+                    {canSeeApps ? <th>Akses aplikasi</th> : null}
                     <th aria-label="Tindakan" />
                   </tr>
                 </thead>
@@ -167,11 +169,13 @@ export default function UsersPage() {
                             )}
                           </div>
                         </td>
-                        <td>
-                          <Badge tone={accessCount > 0 ? "green" : "muted"}>
-                            {accessCount} aplikasi
-                          </Badge>
-                        </td>
+                        {canSeeApps ? (
+                          <td>
+                            <Badge tone={accessCount > 0 ? "green" : "muted"}>
+                              {accessCount} aplikasi
+                            </Badge>
+                          </td>
+                        ) : null}
                         <td>
                           <div className="iam-actions-cell">
                             <Link

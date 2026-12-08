@@ -16,13 +16,19 @@ def list_users(
     q: str = Query(default="", max_length=200),
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=25, ge=1, le=100),
-    _principal: Principal = Depends(require_admin),
+    principal: Principal = Depends(require_admin),
     db: DbSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
     zitadel: ZitadelClient = Depends(get_zitadel),
 ) -> UserListOut:
     users, total = user_services.list_users(
-        db, zitadel, settings, query=q, offset=offset, limit=limit
+        db,
+        zitadel,
+        settings,
+        query=q,
+        offset=offset,
+        limit=limit,
+        include_apps=principal.is_super_admin,
     )
     return UserListOut(users=users, total=total, offset=offset, limit=limit)
 
@@ -48,12 +54,18 @@ def create_user(
 @router.get("/{user_id}", response_model=UserPublic)
 def get_user(
     user_id: str,
-    _principal: Principal = Depends(require_admin),
+    principal: Principal = Depends(require_admin),
     db: DbSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
     zitadel: ZitadelClient = Depends(get_zitadel),
 ) -> UserPublic:
-    return user_services.get_user(db, zitadel, settings, user_id)
+    return user_services.get_user(
+        db,
+        zitadel,
+        settings,
+        user_id,
+        include_apps=principal.is_super_admin,
+    )
 
 
 @router.put("/{user_id}/roles", response_model=UserRolesOut)

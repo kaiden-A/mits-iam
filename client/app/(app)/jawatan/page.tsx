@@ -128,7 +128,11 @@ export default function RolesPage() {
       <PageHeader
         eyebrow="Akses"
         title="Jawatan"
-        description="Jawatan yang boleh diberikan kepada pengguna dan digunakan oleh aplikasi."
+        description={
+          canManage
+            ? "Jawatan yang boleh diberikan kepada pengguna dan digunakan oleh aplikasi."
+            : "Jawatan yang boleh diberikan kepada pengguna MITS."
+        }
         actions={
           canManage ? (
             <>
@@ -191,7 +195,11 @@ export default function RolesPage() {
           <EmptyState
             icon={<ShieldCheck size={18} />}
             title="Belum ada jawatan"
-            body="Tambah jawatan untuk digunakan oleh pengguna dan aplikasi."
+            body={
+              canManage
+                ? "Tambah jawatan untuk digunakan oleh pengguna dan aplikasi."
+                : "Jawatan akan muncul di sini selepas ditambah oleh Super Admin."
+            }
             action={
               canManage ? (
                 <button
@@ -222,25 +230,29 @@ export default function RolesPage() {
                 <span>
                   <strong>{role.assignedUsers}</strong> pengguna
                 </span>
-                <span>
-                  <strong>{role.apps.length}</strong> aplikasi
-                </span>
+                {canManage ? (
+                  <span>
+                    <strong>{role.apps.length}</strong> aplikasi
+                  </span>
+                ) : null}
                 {role.group ? <span>{role.group}</span> : null}
               </div>
 
               {role.description ? <p className="iam-hint">{role.description}</p> : null}
 
-              <div className="iam-chip-row">
-                {role.apps.length === 0 ? (
-                  <span className="iam-hint">Belum digunakan oleh aplikasi.</span>
-                ) : (
-                  role.apps.map((name) => (
-                    <span className="iam-chip" key={name}>
-                      {name}
-                    </span>
-                  ))
-                )}
-              </div>
+              {canManage ? (
+                <div className="iam-chip-row">
+                  {role.apps.length === 0 ? (
+                    <span className="iam-hint">Belum digunakan oleh aplikasi.</span>
+                  ) : (
+                    role.apps.map((name) => (
+                      <span className="iam-chip" key={name}>
+                        {name}
+                      </span>
+                    ))
+                  )}
+                </div>
+              ) : null}
 
               <div className="iam-role-actions" style={{ marginTop: "auto" }}>
                 {canManage ? (

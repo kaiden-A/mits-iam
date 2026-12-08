@@ -12,11 +12,13 @@ router = APIRouter(prefix="/api/roles", tags=["roles"])
 
 @router.get("", response_model=RoleListOut)
 def list_roles(
-    _principal: Principal = Depends(require_admin),
+    principal: Principal = Depends(require_admin),
     db: DbSession = Depends(get_db),
     zitadel: ZitadelClient = Depends(get_zitadel),
 ) -> RoleListOut:
-    return role_services.list_roles(db, zitadel)
+    return role_services.list_roles(
+        db, zitadel, include_apps=principal.is_super_admin
+    )
 
 
 @router.post("", response_model=RoleCreateOut, status_code=201)

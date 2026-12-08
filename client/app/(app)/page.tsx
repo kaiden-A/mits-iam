@@ -85,7 +85,7 @@ export default function DashboardPage() {
         </div>
       ) : null}
 
-      <div className="iam-stat-grid">
+      <div className={canSeeApps ? "iam-stat-grid" : "iam-stat-grid iam-stat-grid--three"}>
         <article className="iam-stat">
           <div className="iam-stat-top">
             <p className="iam-stat-label">Pengguna</p>

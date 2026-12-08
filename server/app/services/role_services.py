@@ -36,17 +36,29 @@ def ensure_seed(db: DbSession) -> None:
     seed = _seed_entries()
     changed = False
     for key, entry in seed.items():
+        display_name = entry.get("displayName") or key.replace("_", " ").title()
+        group = entry.get("group") or ""
+        description = entry.get("description") or ""
         role = db.get(Role, key)
         if role is None:
             db.add(
                 Role(
                     key=key,
-                    display_name=entry.get("displayName") or key.replace("_", " ").title(),
-                    group=entry.get("group") or "",
-                    description=entry.get("description") or "",
+                    display_name=display_name,
+                    group=group,
+                    description=description,
                     is_granted=False,
                 )
             )
+            changed = True
+        elif (
+            role.display_name != display_name
+            or role.group != group
+            or role.description != description
+        ):
+            role.display_name = display_name
+            role.group = group
+            role.description = description
             changed = True
     if changed:
         db.commit()
@@ -113,10 +125,12 @@ def _role_public(
     )
 
 
-def list_roles(db: DbSession, zitadel: ZitadelClient) -> RoleListOut:
+def list_roles(
+    db: DbSession, zitadel: ZitadelClient, *, include_apps: bool
+) -> RoleListOut:
     ensure_seed(db)
     granted, warning = _sync_grant(db, zitadel)
-    apps = list(db.scalars(select(RegisteredApp)).all())
+    apps = list(db.scalars(select(RegisteredApp)).all()) if include_apps else []
     auths = _auths(zitadel)
     roles = list(
         db.scalars(

@@ -32,7 +32,8 @@ npm run build                 # Next production build
   `admin_sekolah` sees only Dashboard, Pengguna, Jawatan, and Tetapan; Aplikasi
   and Aktiviti are super-admin-only in both the navigation and the API.
   `admin_sekolah` can manage users and assignments but cannot assign the
-  `super_admin` role. `guru_biasa` has no console access.
+  `super_admin` role. Admin user responses omit app access details; only
+  `super_admin` sees them. `guru_biasa` has no console access.
 - Admin authorization is re-checked against Zitadel, not trusted from the login
   token alone.
 - Do not treat the project grant as automatic: adding a project role is not

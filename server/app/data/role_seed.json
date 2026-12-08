@@ -3,13 +3,13 @@
     "key": "super_admin",
     "displayName": "Super Admin",
     "group": "Pentadbiran",
-    "description": "Akses penuh kepada MITS IAM, peranan, aplikasi dan tetapan."
+    "description": "Akses penuh kepada MITS IAM, jawatan, aplikasi dan tetapan."
   },
   {
     "key": "admin_sekolah",
     "displayName": "Admin Sekolah",
     "group": "Pentadbiran",
-    "description": "Mengurus pengguna dan penetapan peranan."
+    "description": "Mengurus pengguna dan penetapan jawatan."
   },
   {
     "key": "guru_biasa",

@@ -231,70 +231,70 @@ export default function UserDetailPage() {
             </p>
           </SectionCard>
 
-          <SectionCard
-            title="Akses aplikasi"
-            description="Aplikasi yang boleh digunakan berdasarkan jawatan."
-          >
-            {data.apps.length === 0 ? (
-              <EmptyState
-                icon={<AppWindow size={18} />}
-                title="Belum ada aplikasi didaftarkan"
-                body="Aplikasi yang didaftarkan akan muncul di sini."
-                action={
-                  canAssignSuperAdmin ? (
+          {canAssignSuperAdmin ? (
+            <SectionCard
+              title="Akses aplikasi"
+              description="Aplikasi yang boleh digunakan berdasarkan jawatan."
+            >
+              {data.apps.length === 0 ? (
+                <EmptyState
+                  icon={<AppWindow size={18} />}
+                  title="Belum ada aplikasi didaftarkan"
+                  body="Aplikasi yang didaftarkan akan muncul di sini."
+                  action={
                     <Link href="/aplikasi" className="iam-btn iam-btn--ghost iam-btn--sm">
                       Lihat aplikasi
                     </Link>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <div className="iam-access-list">
-                {data.apps.map((app) => {
-                  const configured = app.allowedRoleKeys.length > 0;
-                  return (
-                    <div className="iam-access-row" key={app.appId}>
-                      <div className="iam-access-main">
-                        <div className="iam-row">
-                          <strong>{app.appName}</strong>
-                          {app.isConsole ? <Badge tone="gold">Konsol</Badge> : null}
-                        </div>
-                        <div className="iam-access-roles">
-                          {configured ? (
-                            app.allowedRoleKeys.map((key) => (
-                              <RoleChip
-                                key={key}
-                                role={key}
-                                label={roleName(key, roleList)}
-                              />
-                            ))
-                          ) : (
-                            <span className="iam-muted iam-small">
-                              Belum disediakan
+                  }
+                />
+              ) : (
+                <div className="iam-access-list">
+                  {data.apps.map((app) => {
+                    const configured = app.allowedRoleKeys.length > 0;
+                    return (
+                      <div className="iam-access-row" key={app.appId}>
+                        <div className="iam-access-main">
+                          <div className="iam-row">
+                            <strong>{app.appName}</strong>
+                            {app.isConsole ? <Badge tone="gold">Konsol</Badge> : null}
+                          </div>
+                          <div className="iam-access-roles">
+                            {configured ? (
+                              app.allowedRoleKeys.map((key) => (
+                                <RoleChip
+                                  key={key}
+                                  role={key}
+                                  label={roleName(key, roleList)}
+                                />
+                              ))
+                            ) : (
+                              <span className="iam-muted iam-small">
+                                Belum disediakan
+                              </span>
+                            )}
+                          </div>
+                          {app.matchedRoleKeys.length > 0 ? (
+                            <span className="iam-small iam-muted">
+                              Sepadan: {app.matchedRoleKeys.map((key) => roleName(key, roleList)).join(", ")}
                             </span>
-                          )}
+                          ) : null}
                         </div>
-                        {app.matchedRoleKeys.length > 0 ? (
-                          <span className="iam-small iam-muted">
-                            Sepadan: {app.matchedRoleKeys.map((key) => roleName(key, roleList)).join(", ")}
-                          </span>
-                        ) : null}
+                        <Badge
+                          tone={app.hasAccess ? "green" : configured ? "muted" : "gold"}
+                        >
+                          {app.hasAccess
+                            ? "Boleh masuk"
+                            : configured
+                              ? "Tiada akses"
+                              : "Belum dikonfigurasi"}
+                        </Badge>
                       </div>
-                      <Badge
-                        tone={app.hasAccess ? "green" : configured ? "muted" : "gold"}
-                      >
-                        {app.hasAccess
-                          ? "Boleh masuk"
-                          : configured
-                            ? "Tiada akses"
-                            : "Belum dikonfigurasi"}
-                      </Badge>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </SectionCard>
+                    );
+                  })}
+                </div>
+              )}
+            </SectionCard>
+          ) : null}
         </div>
 
         <div className="iam-stack">
