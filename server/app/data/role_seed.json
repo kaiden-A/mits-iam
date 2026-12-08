@@ -1,0 +1,26 @@
+[
+  {
+    "key": "super_admin",
+    "displayName": "Super Admin",
+    "group": "Pentadbiran",
+    "description": "Akses penuh kepada MITS IAM, peranan, aplikasi dan tetapan."
+  },
+  {
+    "key": "admin_sekolah",
+    "displayName": "Admin Sekolah",
+    "group": "Pentadbiran",
+    "description": "Mengurus pengguna dan penetapan peranan."
+  },
+  {
+    "key": "guru_biasa",
+    "displayName": "Guru",
+    "group": "Jawatan",
+    "description": "Guru biasa MITS."
+  },
+  {
+    "key": "guru_displin",
+    "displayName": "Guru Disiplin",
+    "group": "Jawatan",
+    "description": "Guru disiplin MITS."
+  }
+]
