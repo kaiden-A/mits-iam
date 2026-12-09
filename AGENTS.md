@@ -36,6 +36,17 @@ npm run build                 # Next production build
   `super_admin` sees them. `guru_biasa` has no console access.
 - Admin authorization is re-checked against Zitadel, not trusted from the login
   token alone.
+- Only IAM writes roles to Zitadel. Child applications go through
+  `/api/delegated` and never hold a Zitadel token of their own: role writes
+  replace the full list, so two independent writers silently drop each other's
+  changes. `integration.md` is the contract; keep it in step with the endpoints.
+- Delegated permission is config, not code. `assignable_role_keys` is what an
+  app may grant, `delegator_role_keys` is who inside it may grant. `super_admin`
+  and `admin_sekolah` are blocked in code and can never be assignable, and a
+  delegator role can never be granted through the delegation.
+- `/api/delegated` accepts `Authorization: Bearer <user JWT>` only. The
+  `iam_session` cookie is ignored there, and a user token is rejected by the
+  console endpoints.
 - Do not treat the project grant as automatic: adding a project role is not
   enough. It must be in the grant to MITSAI. If the bot lacks
   `project.grant.write`, surface a clear warning; do not pretend it worked.
