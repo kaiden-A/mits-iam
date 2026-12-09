@@ -15,6 +15,7 @@ from .routers import (
     apps_router,
     audit_router,
     auth_router,
+    delegated_router,
     health_router,
     meta_router,
     roles_router,
@@ -131,3 +132,4 @@ app.include_router(users_router.router)
 app.include_router(roles_router.router)
 app.include_router(apps_router.router)
 app.include_router(audit_router.router)
+app.include_router(delegated_router.router)

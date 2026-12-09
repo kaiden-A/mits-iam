@@ -68,10 +68,13 @@ def update_app(
     payload: AppUpdate,
     principal: Principal = Depends(require_super_admin),
     db: DbSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
     zitadel: ZitadelClient = Depends(get_zitadel),
 ) -> AppPublic:
     app = app_services.get_app(db, app_id)
-    updated = app_services.update_app(db, principal.user, app, payload, zitadel)
+    updated = app_services.update_app(
+        db, principal.user, app, payload, zitadel, settings
+    )
     return app_services.app_public(updated)
 
 

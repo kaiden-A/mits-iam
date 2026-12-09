@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     zitadel_admin_roles: str = "super_admin,admin_sekolah"
     zitadel_super_admin_role: str = "super_admin"
     zitadel_school_admin_role: str = "admin_sekolah"
+
+    # Staff roles that may receive a delegated role. Empty means every human
+    # user is eligible, which is rarely what you want.
+    teacher_roles: str = "guru_biasa,guru_displin"
     zitadel_project_admin: bool = True
     zitadel_grant_write: bool = False
 
@@ -95,6 +99,10 @@ class Settings(BaseSettings):
     @property
     def admin_role_list(self) -> list[str]:
         return [role.strip() for role in self.zitadel_admin_roles.split(",") if role.strip()]
+
+    @property
+    def teacher_role_list(self) -> list[str]:
+        return [role.strip() for role in self.teacher_roles.split(",") if role.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

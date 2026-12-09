@@ -36,6 +36,8 @@ def app_public(app: RegisteredApp) -> AppPublic:
         slug=app.slug,
         description=app.description or "",
         allowedRoleKeys=list(app.allowed_role_keys or []),
+        assignableRoleKeys=list(app.assignable_role_keys or []),
+        delegatorRoleKeys=list(app.delegator_role_keys or []),
         redirectUris=list(app.redirect_uris or []),
         postLogoutRedirectUris=list(app.post_logout_redirect_uris or []),
         status=app.status,
@@ -95,6 +97,45 @@ def validate_redirect_uris(uris: list[str]) -> list[str]:
     if len(clean) > 10:
         raise InvalidError("Maksimum 10 URI ubah hala.")
     return clean
+
+
+def validate_delegation(
+    zitadel: ZitadelClient,
+    settings: Settings,
+    assignable: list[str],
+    delegator: list[str],
+) -> tuple[list[str], list[str]]:
+    """Check an app's delegated role config before it is saved.
+
+    Validating here means a misconfigured app fails in the console, in front of
+    the person who can fix it, instead of silently doing nothing during a
+    warden appointment.
+    """
+    assignable_keys = validate_role_keys(zitadel, assignable)
+    delegator_keys = validate_role_keys(zitadel, delegator)
+
+    blocked = set(settings.admin_role_list) | {settings.zitadel_super_admin_role}
+    forbidden = sorted(set(assignable_keys) & blocked)
+    if forbidden:
+        raise InvalidError(
+            "Jawatan pentadbir tidak boleh diurus melalui aplikasi: "
+            + ", ".join(forbidden)
+        )
+
+    overlap = sorted(set(assignable_keys) & set(delegator_keys))
+    if overlap:
+        raise InvalidError(
+            "Jawatan pemberi kuasa tidak boleh menjadi jawatan yang diberikan: "
+            + ", ".join(overlap)
+        )
+
+    if assignable_keys and not delegator_keys:
+        raise InvalidError("Tetapkan jawatan yang boleh mengurus sebelum jawatan diberi.")
+
+    if delegator_keys and not assignable_keys:
+        raise InvalidError("Tetapkan jawatan yang boleh diberikan sebelum pengurus.")
+
+    return assignable_keys, delegator_keys
 
 
 def sync_apps(
@@ -168,6 +209,9 @@ def create_app(
     settings: Settings,
 ) -> RegisteredApp:
     role_keys = validate_role_keys(zitadel, payload.allowedRoleKeys)
+    assignable_keys, delegator_keys = validate_delegation(
+        zitadel, settings, payload.assignableRoleKeys, payload.delegatorRoleKeys
+    )
     redirects = validate_redirect_uris(payload.redirectUris)
     post_logout = (
         validate_redirect_uris(payload.postLogoutRedirectUris)
@@ -190,6 +234,8 @@ def create_app(
         slug=_unique_slug(db, payload.name),
         description=payload.description.strip(),
         allowed_role_keys=role_keys,
+        assignable_role_keys=assignable_keys,
+        delegator_role_keys=delegator_keys,
         redirect_uris=redirects,
         post_logout_redirect_uris=post_logout,
         status="active",
@@ -216,9 +262,24 @@ def update_app(
     app: RegisteredApp,
     payload: AppUpdate,
     zitadel: ZitadelClient,
+    settings: Settings,
 ) -> RegisteredApp:
     if payload.allowedRoleKeys is not None:
         app.allowed_role_keys = validate_role_keys(zitadel, payload.allowedRoleKeys)
+    if payload.assignableRoleKeys is not None or payload.delegatorRoleKeys is not None:
+        assignable = (
+            payload.assignableRoleKeys
+            if payload.assignableRoleKeys is not None
+            else list(app.assignable_role_keys or [])
+        )
+        delegator = (
+            payload.delegatorRoleKeys
+            if payload.delegatorRoleKeys is not None
+            else list(app.delegator_role_keys or [])
+        )
+        app.assignable_role_keys, app.delegator_role_keys = validate_delegation(
+            zitadel, settings, assignable, delegator
+        )
     if payload.description is not None:
         app.description = payload.description.strip()
     db.commit()
@@ -230,7 +291,11 @@ def update_app(
         target_type="app",
         target_id=str(app.id),
         target_name=app.name,
-        meta={"allowedRoleKeys": list(app.allowed_role_keys or [])},
+        meta={
+            "allowedRoleKeys": list(app.allowed_role_keys or []),
+            "assignableRoleKeys": list(app.assignable_role_keys or []),
+            "delegatorRoleKeys": list(app.delegator_role_keys or []),
+        },
     )
     return app
 
@@ -239,6 +304,8 @@ def setup(app: RegisteredApp, settings: Settings) -> AppSetup:
     callback = (app.redirect_uris or [""])[0]
     post_logout = (app.post_logout_redirect_uris or [""])[0]
     allowed = list(app.allowed_role_keys or [])
+    assignable = list(app.assignable_role_keys or [])
+    delegator = list(app.delegator_role_keys or [])
     env = "\n".join(
         [
             f"ZITADEL_ISSUER={settings.zitadel_issuer.rstrip('/')}",
@@ -246,6 +313,7 @@ def setup(app: RegisteredApp, settings: Settings) -> AppSetup:
             f"ZITADEL_REDIRECT_URI={callback}",
             f"ZITADEL_POST_LOGOUT_URI={post_logout}",
             f"ALLOWED_ROLES={','.join(allowed)}",
+            f"IAM_API_URL={settings.app_url.rstrip('/')}/api/delegated",
         ]
     )
     notes = [
@@ -258,12 +326,23 @@ def setup(app: RegisteredApp, settings: Settings) -> AppSetup:
         notes.append("Aplikasi konsol; jangan dipadam.")
     if not allowed:
         notes.append("Tetapkan jawatan yang dibenarkan dahulu.")
+    if assignable:
+        notes.append(
+            "Aplikasi ini boleh memberikan jawatan: "
+            + ", ".join(assignable)
+            + ". Hantar token pengguna dalam 'Authorization: Bearer'."
+        )
+        notes.append(
+            "Hanya pemegang jawatan berikut boleh mengurus: " + ", ".join(delegator) + "."
+        )
     return AppSetup(
         app=app_public(app),
         callbackUrl=callback,
         postLogoutUrl=post_logout,
         roleClaim=ROLE_CLAIM,
         allowedRoles=allowed,
+        assignableRoles=assignable,
+        delegatorRoles=delegator,
         env=env,
         notes=notes,
     )

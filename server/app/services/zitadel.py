@@ -152,21 +152,68 @@ class ZitadelClient:
             params["post_logout_redirect_uri"] = post_logout_redirect_uri
         return f"{endpoint}?{urlencode(params)}"
 
-    def _decode(self, token: str, *, audience: str | list[str]) -> dict:
+    def _decode(
+        self, token: str, *, audience: str | list[str] | None
+    ) -> dict:
+        """Verify a token issued by this Zitadel instance.
+
+        ``audience=None`` skips audience checking on purpose: the delegated API
+        accepts any app's user token, and the app is identified from the
+        ``azp`` claim instead (see :meth:`client_ids_from_claims`).
+        """
         key, algorithms = self._signing_key(token)
         try:
-            claims = jwt.decode(
+            if audience:
+                return jwt.decode(
+                    token,
+                    key,
+                    algorithms=algorithms,
+                    audience=audience,
+                    issuer=self.issuer.rstrip("/"),
+                    options={"require": ["exp", "iat", "sub", "aud", "iss"]},
+                    leeway=CLOCK_SKEW_SECONDS,
+                )
+            # PyJWT rejects a token that carries "aud" when no audience is
+            # given, so the claim has to be switched off explicitly.
+            return jwt.decode(
                 token,
                 key,
                 algorithms=algorithms,
-                audience=audience,
                 issuer=self.issuer.rstrip("/"),
-                options={"require": ["exp", "iat", "sub", "aud", "iss"]},
+                options={"require": ["exp", "iat", "sub", "iss"], "verify_aud": False},
                 leeway=CLOCK_SKEW_SECONDS,
             )
         except jwt.PyJWTError as exc:
             raise ZitadelError("token rejected") from exc
-        return claims
+
+    def verify_access_token(self, token: str) -> dict[str, Any]:
+        """Verify a signed access token from any app in the project."""
+        return self._decode(token, audience=None)
+
+    @staticmethod
+    def client_ids_from_claims(claims: dict[str, Any]) -> list[str]:
+        """Every client id a token could have been issued to.
+
+        Zitadel is not consistent across token types: access tokens carry
+        ``azp`` and often the client id inside ``aud``. Collect all of them and
+        let the caller match against registered apps.
+        """
+        found: list[str] = []
+        for key in ("azp", "client_id"):
+            value = claims.get(key)
+            if isinstance(value, str) and value:
+                found.append(value)
+        audience = claims.get("aud")
+        if isinstance(audience, str):
+            found.append(audience)
+        elif isinstance(audience, list):
+            found.extend(str(item) for item in audience if item)
+
+        unique: list[str] = []
+        for item in found:
+            if item not in unique:
+                unique.append(item)
+        return unique
 
     def _signing_key(self, token: str) -> tuple[jwt.PyJWK, list[str]]:
         if self.jwks is not None:
@@ -399,12 +446,13 @@ class ZitadelClient:
                 return item
         return None
 
-    def get_user_roles(self, user_id: str) -> list[str]:
+    def get_user_roles(self, user_id: str, *, fresh: bool = False) -> list[str]:
         now = time.time()
-        cached = self._roles_cache.get(user_id)
-        if cached is not None and cached[0] > now:
-            return list(cached[1])
-        auth = self._authorization_for(user_id)
+        if not fresh:
+            cached = self._roles_cache.get(user_id)
+            if cached is not None and cached[0] > now:
+                return list(cached[1])
+        auth = self._authorization_for(user_id, fresh=fresh)
         result = sorted(set(auth.get("roles") or [])) if auth else []
         self._roles_cache[user_id] = (now + ROLES_CACHE_SECONDS, result)
         return result

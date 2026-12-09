@@ -24,6 +24,15 @@ class RegisteredApp(Base):
     slug: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(String(400), default="", nullable=False)
     allowed_role_keys: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    # Roles this app may grant through /api/delegated. Empty means the app is
+    # not allowed to manage roles at all.
+    assignable_role_keys: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, nullable=False
+    )
+    # Roles whose holders may perform that delegation from inside the app.
+    delegator_role_keys: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, nullable=False
+    )
     redirect_uris: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
     post_logout_redirect_uris: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
     status: Mapped[str] = mapped_column(String(24), default="active", nullable=False)

@@ -30,20 +30,33 @@ export default function AppDetailPage() {
 
   const [tab, setTab] = useState<Tab>("ringkasan");
   const [selectedOverride, setSelectedOverride] = useState<string[] | null>(null);
+  const [assignableOverride, setAssignableOverride] = useState<string[] | null>(null);
+  const [delegatorOverride, setDelegatorOverride] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
 
   const roleList = roles.data?.roles ?? [];
   const selected = selectedOverride ?? app.data?.allowedRoleKeys ?? [];
+  const assignable = assignableOverride ?? app.data?.assignableRoleKeys ?? [];
+  const delegator = delegatorOverride ?? app.data?.delegatorRoleKeys ?? [];
+
+  const sameSet = (left: string[], right: string[]) =>
+    [...left].sort().join(",") === [...right].sort().join(",");
 
   async function saveRoles() {
     if (!app.data) return;
     setSaving(true);
     try {
-      await apiPatch<App>(`/api/apps/${id}`, { allowedRoleKeys: selected });
+      await apiPatch<App>(`/api/apps/${id}`, {
+        allowedRoleKeys: selected,
+        assignableRoleKeys: assignable,
+        delegatorRoleKeys: delegator,
+      });
       await queryClient.invalidateQueries({ queryKey: ["app", id] });
       await queryClient.invalidateQueries({ queryKey: ["apps"] });
       await queryClient.invalidateQueries({ queryKey: ["roles"] });
       setSelectedOverride(null);
+      setAssignableOverride(null);
+      setDelegatorOverride(null);
       toast.success("Jawatan aplikasi dikemas kini.");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Gagal menyimpan jawatan.");
@@ -75,8 +88,18 @@ export default function AppDetailPage() {
 
   const data = app.data;
   const dirty =
-    selectedOverride !== null &&
-    [...selectedOverride].sort().join(",") !== [...data.allowedRoleKeys].sort().join(",");
+    (selectedOverride !== null && !sameSet(selectedOverride, data.allowedRoleKeys ?? [])) ||
+    (assignableOverride !== null &&
+      !sameSet(assignableOverride, data.assignableRoleKeys ?? [])) ||
+    (delegatorOverride !== null &&
+      !sameSet(delegatorOverride, data.delegatorRoleKeys ?? []));
+
+  const readOnlyChips = (keys: string[]) =>
+    keys.length === 0 ? (
+      <Badge tone="gold">Belum disediakan</Badge>
+    ) : (
+      keys.map((key) => <RoleChip key={key} role={key} label={roleName(key, roleList)} />)
+    );
   const sample = `const roles = claims["urn:zitadel:iam:org:project:roles"] ?? {};
 const allowed = (process.env.ALLOWED_ROLES ?? "").split(",").filter(Boolean);
 const canEnter = allowed.some((role) => role in roles);
@@ -138,6 +161,14 @@ if (!canEnter) deny();`;
                   <dt>Jawatan</dt>
                   <dd>{data.allowedRoleKeys.length} jawatan</dd>
                 </div>
+                <div className="iam-detail-item">
+                  <dt>Pengurusan jawatan</dt>
+                  <dd>
+                    {(data.assignableRoleKeys ?? []).length === 0
+                      ? "Tidak aktif"
+                      : `${(data.assignableRoleKeys ?? []).length} jawatan boleh diberikan`}
+                  </dd>
+                </div>
               </dl>
 
               <div className="iam-alert iam-alert--info">
@@ -169,60 +200,110 @@ if (!canEnter) deny();`;
           ) : null}
 
           {tab === "jawatan" ? (
-            <div className="iam-stack">
-              <div>
-                <p className="iam-section-label">Jawatan yang diterima</p>
-                <p className="iam-hint" style={{ maxWidth: 620 }}>
-                  Pengguna yang mempunyai salah satu jawatan ini boleh menggunakan
-                  aplikasi.
-                </p>
-              </div>
-
+            <div className="iam-stack" style={{ gap: 22 }}>
               {canManage ? (
-                <>
-                  <div className="iam-row iam-row--between">
-                    <div className="iam-chip-row">
-                      {selected.length === 0 ? (
-                        <Badge tone="gold">Belum disediakan</Badge>
-                      ) : (
-                        selected.map((key) => (
-                          <RoleChip key={key} role={key} label={roleName(key, roleList)} />
-                        ))
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="iam-btn iam-btn--primary iam-btn--sm"
-                      onClick={() => void saveRoles()}
-                      disabled={!dirty || saving}
-                    >
-                      <Save size={13} /> {saving ? "Menyimpan…" : "Simpan"}
-                    </button>
-                  </div>
+                <div className="iam-row iam-row--between">
+                  <p className="iam-hint" style={{ maxWidth: 620 }}>
+                    Tiga senarai di bawah menentukan siapa boleh masuk, jawatan apa
+                    yang aplikasi boleh berikan, dan siapa yang boleh memberikannya.
+                  </p>
+                  <button
+                    type="button"
+                    className="iam-btn iam-btn--primary iam-btn--sm"
+                    onClick={() => void saveRoles()}
+                    disabled={!dirty || saving}
+                  >
+                    <Save size={13} /> {saving ? "Menyimpan…" : "Simpan"}
+                  </button>
+                </div>
+              ) : null}
+
+              <section className="iam-stack iam-stack--sm">
+                <div>
+                  <p className="iam-section-label">Jawatan yang diterima</p>
+                  <p className="iam-hint" style={{ maxWidth: 620 }}>
+                    Pengguna yang mempunyai salah satu jawatan ini boleh menggunakan
+                    aplikasi.
+                  </p>
+                </div>
+                {canManage ? (
                   <RolePicker
                     roles={roleList}
                     value={selected}
                     onChange={setSelectedOverride}
-                    idPrefix={`app-${id}-role`}
+                    idPrefix={`app-${id}-allowed`}
                     disabled={saving}
                   />
-                </>
-              ) : (
-                <>
-                  <div className="iam-chip-row">
-                    {data.allowedRoleKeys.length === 0 ? (
-                      <Badge tone="gold">Belum disediakan</Badge>
-                    ) : (
-                      data.allowedRoleKeys.map((key) => (
-                        <RoleChip key={key} role={key} label={roleName(key, roleList)} />
-                      ))
-                    )}
-                  </div>
-                  <p className="iam-hint">
-                    Hanya pentadbir sistem boleh mengubah jawatan aplikasi.
+                ) : (
+                  <div className="iam-chip-row">{readOnlyChips(data.allowedRoleKeys ?? [])}</div>
+                )}
+              </section>
+
+              <section className="iam-stack iam-stack--sm">
+                <div>
+                  <p className="iam-section-label">Jawatan yang boleh diberikan</p>
+                  <p className="iam-hint" style={{ maxWidth: 620 }}>
+                    Aplikasi boleh menambah atau menarik balik jawatan ini untuk
+                    kakitangan. Biarkan kosong kalau aplikasi tidak mengurus jawatan.
                   </p>
-                </>
-              )}
+                </div>
+                {canManage ? (
+                  <RolePicker
+                    roles={roleList}
+                    value={assignable}
+                    onChange={setAssignableOverride}
+                    idPrefix={`app-${id}-assignable`}
+                    disabled={saving}
+                  />
+                ) : (
+                  <div className="iam-chip-row">
+                    {readOnlyChips(data.assignableRoleKeys ?? [])}
+                  </div>
+                )}
+              </section>
+
+              <section className="iam-stack iam-stack--sm">
+                <div>
+                  <p className="iam-section-label">Hanya pemegang jawatan ini boleh mengurus</p>
+                  <p className="iam-hint" style={{ maxWidth: 620 }}>
+                    Jawatan yang mesti dipegang oleh orang yang menekan butang di dalam
+                    aplikasi. Jawatan pentadbir tidak boleh dipilih di sini.
+                  </p>
+                </div>
+                {canManage ? (
+                  <RolePicker
+                    roles={roleList}
+                    value={delegator}
+                    onChange={setDelegatorOverride}
+                    idPrefix={`app-${id}-delegator`}
+                    disabled={saving}
+                  />
+                ) : (
+                  <div className="iam-chip-row">
+                    {readOnlyChips(data.delegatorRoleKeys ?? [])}
+                  </div>
+                )}
+              </section>
+
+              {(data.assignableRoleKeys ?? []).length > 0 ? (
+                <div className="iam-alert iam-alert--info">
+                  <ShieldCheck size={16} />
+                  <div className="iam-alert-body">
+                    <strong>Aplikasi ini boleh mengubah jawatan</strong>
+                    <span>
+                      Aplikasi boleh memberikan {(data.assignableRoleKeys ?? [])
+                        .map((key) => roleName(key, roleList))
+                        .join(", ")}{" "}
+                      kepada kakitangan. Setiap perubahan direkodkan dalam Aktiviti
+                      dengan nama orang yang melakukannya.
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+
+              {!canManage ? (
+                <p className="iam-hint">Hanya pentadbir sistem boleh mengubah jawatan aplikasi.</p>
+              ) : null}
             </div>
           ) : null}
 

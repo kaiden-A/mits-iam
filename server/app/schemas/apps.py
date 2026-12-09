@@ -9,6 +9,8 @@ class AppPublic(BaseModel):
     slug: str
     description: str
     allowedRoleKeys: list[str]
+    assignableRoleKeys: list[str] = Field(default_factory=list)
+    delegatorRoleKeys: list[str] = Field(default_factory=list)
     redirectUris: list[str]
     postLogoutRedirectUris: list[str]
     status: str
@@ -29,11 +31,15 @@ class AppCreate(BaseModel):
     redirectUris: list[str] = Field(min_length=1)
     postLogoutRedirectUris: list[str] = Field(default_factory=list)
     allowedRoleKeys: list[str] = Field(default_factory=list)
+    assignableRoleKeys: list[str] = Field(default_factory=list)
+    delegatorRoleKeys: list[str] = Field(default_factory=list)
 
 
 class AppUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=400)
     allowedRoleKeys: list[str] | None = None
+    assignableRoleKeys: list[str] | None = None
+    delegatorRoleKeys: list[str] | None = None
 
 
 class AppSetup(BaseModel):
@@ -42,5 +48,7 @@ class AppSetup(BaseModel):
     postLogoutUrl: str
     roleClaim: str
     allowedRoles: list[str]
+    assignableRoles: list[str] = Field(default_factory=list)
+    delegatorRoles: list[str] = Field(default_factory=list)
     env: str
     notes: list[str]

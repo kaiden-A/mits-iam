@@ -44,6 +44,8 @@ export default function NewAppPage() {
         redirectUris: lines(redirects),
         postLogoutRedirectUris: lines(postLogout),
         allowedRoleKeys: selected,
+        assignableRoleKeys: [],
+        delegatorRoleKeys: [],
       });
       toast.success("Aplikasi didaftarkan. Salin persediaan ke aplikasi tersebut.");
       router.push(`/aplikasi/${app.id}`);

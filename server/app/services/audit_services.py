@@ -13,12 +13,20 @@ def record(
     target_id: str = "",
     target_name: str = "",
     meta: dict | None = None,
+    actor_name: str | None = None,
+    actor_email: str | None = None,
 ) -> None:
+    """Append an audit event.
+
+    ``actor_name``/``actor_email`` override the local row for callers that have
+    no console account, such as a signed-in user acting through a delegated
+    application. IAM never provisions a local account for them.
+    """
     db.add(
         AuditEvent(
             actor_user_id=actor.id if actor else None,
-            actor_name=actor.name if actor else "Sistem",
-            actor_email=actor.email if actor else "",
+            actor_name=(actor_name or (actor.name if actor else "Sistem"))[:200],
+            actor_email=(actor_email if actor_email is not None else (actor.email if actor else ""))[:320],
             action=action,
             target_type=target_type,
             target_id=(target_id or "")[:128],

@@ -89,6 +89,8 @@ export type App = {
   slug: string;
   description: string;
   allowedRoleKeys: string[];
+  assignableRoleKeys: string[];
+  delegatorRoleKeys: string[];
   redirectUris: string[];
   postLogoutRedirectUris: string[];
   status: string;
@@ -109,6 +111,8 @@ export type AppCreate = {
   redirectUris: string[];
   postLogoutRedirectUris: string[];
   allowedRoleKeys: string[];
+  assignableRoleKeys: string[];
+  delegatorRoleKeys: string[];
 };
 
 export type AppSetup = {
@@ -117,6 +121,8 @@ export type AppSetup = {
   postLogoutUrl: string;
   roleClaim: string;
   allowedRoles: string[];
+  assignableRoles: string[];
+  delegatorRoles: string[];
   env: string;
   notes: string[];
 };
