@@ -54,6 +54,22 @@ npm run build                 # Next production build
   fields are camelCase.
 - `server/.env` is never committed. `server/.env.example` documents every key.
 
+## Deploy
+
+- API: Cloud Run `<APP_NAME>` in `asia-southeast1`, image from
+  `server/Dockerfile` (build context `./server`). Client: Vercel `sin1`
+  (`client/vercel.json`) with `API_ORIGIN` set to the Cloud Run URL. Keep the
+  Neon database in the same region.
+- CD is `.github/workflows/cd.yml`: push `main` + `server/**`, or
+  `workflow_dispatch`. It deploys by digest, never by tag, and never runs
+  migrations. Run `npm run db:upgrade` manually. The workflow is pinned to
+  `main`; renaming the branch breaks it.
+- CI is `.github/workflows/ci.yml`: ruff, pyright, pytest, eslint, tsc, and a
+  production Next build.
+- `COOKIE_SECURE=true` in production. `iam_session` is correct for Vercel;
+  Firebase Hosting strips anything except `__session`.
+- One-time setup, env vars, and rollback: `docs/deployment.md`.
+
 ## Zitadel setup facts
 
 - Project: `MITSAI Internal APPs` (`390878469954756985`), owned by org

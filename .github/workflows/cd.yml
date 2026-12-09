@@ -1,0 +1,135 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/cd.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUD_RUN_SERVICE: ${{ vars.APP_NAME }}
+  GCP_REGION:  'asia-southeast1'
+  DOCKERHUB_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/${{ vars.APP_NAME }}
+
+jobs:
+  deploy:
+    name: Build, push, deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image tag
+        id: tag
+        run: echo "IMAGE_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: ./server
+          file: ./server/Dockerfile
+          push: true
+          tags: docker.io/${{ env.DOCKERHUB_IMAGE }}:${{ steps.tag.outputs.IMAGE_TAG }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      # Deploy by digest, not by the freshly pushed tag: Cloud Run pulls
+      # Docker Hub through mirror.gcr.io, which can lag a new tag even when
+      # Docker Hub already has it. Retry only the transient image/rate-limit
+      # failures; configuration errors fail immediately.
+      - name: Deploy to Cloud Run
+        id: deploy
+        env:
+          IMAGE: ${{ env.DOCKERHUB_IMAGE }}@${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+
+          delays=(30 60 90)
+          attempts=$(( ${#delays[@]} + 1 ))
+
+          for attempt in $(seq 1 "$attempts"); do
+            echo "Deploy attempt ${attempt}/${attempts} — ${IMAGE}"
+
+            if output=$(gcloud run deploy "$CLOUD_RUN_SERVICE" \
+                --project "${{ steps.auth.outputs.project_id }}" \
+                --region "$GCP_REGION" \
+                --platform managed \
+                --image "$IMAGE" \
+                --allow-unauthenticated \
+                --update-labels "managed-by=github-actions,commit-sha=${GITHUB_SHA}" \
+                --quiet 2>&1); then
+              printf '%s\n' "$output"
+              url=$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
+                --project "${{ steps.auth.outputs.project_id }}" \
+                --region "$GCP_REGION" --format='value(status.url)')
+              echo "url=${url}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            printf '%s\n' "$output"
+
+            if ! printf '%s\n' "$output" | grep -Eiq \
+              'image .*not found|failed to pull|manifest unknown|toomanyrequests|rate limit|\b429\b'; then
+              echo "Non-retryable deploy failure." >&2
+              exit 1
+            fi
+
+            if [ "$attempt" -lt "$attempts" ]; then
+              delay="${delays[$((attempt - 1))]}"
+              echo "Image not available yet; retrying in ${delay}s..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Deploy failed after ${attempts} attempts." >&2
+          exit 1
+
+      - name: Check API health
+        run: |
+          set -euo pipefail
+          url="${{ steps.deploy.outputs.url }}"
+          echo "API URL: $url"
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            "$url/api/health"
+          echo
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed"
+            echo ""
+            echo "| Service | Image |"
+            echo "|---|---|"
+            echo "| \`$CLOUD_RUN_SERVICE\` | \`${{ env.DOCKERHUB_IMAGE }}@${{ steps.build.outputs.digest }}\` |"
+            echo ""
+            echo "Tag: \`${{ steps.tag.outputs.IMAGE_TAG }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
