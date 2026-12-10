@@ -11,9 +11,9 @@
   --muted: #6d786f;
   --line: #e3ddcf;
   --line-strong: #cfc7b5;
-  --green: #1f6b4b;
-  --green-dark: #134a33;
-  --green-soft: #e5f0e8;
+  --green: #0f766e;
+  --green-dark: #115e59;
+  --green-soft: #e4f1ef;
   --gold: #b98532;
   --gold-soft: #f6edd9;
   --blue: #366b88;
@@ -38,7 +38,7 @@ body {
   min-height: 100vh;
   background:
     radial-gradient(1100px 600px at 88% -10%, rgba(185, 133, 50, 0.09), transparent 60%),
-    radial-gradient(900px 500px at 0% 100%, rgba(31, 107, 75, 0.07), transparent 55%),
+    radial-gradient(900px 500px at 0% 100%, rgba(15, 118, 110, 0.07), transparent 55%),
     var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
@@ -73,7 +73,7 @@ h4 {
 }
 
 ::selection {
-  background: rgba(31, 107, 75, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 :focus-visible {
@@ -304,7 +304,7 @@ h4 {
   height: 7px;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 0 3px rgba(31, 107, 75, 0.12);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
   flex: none;
 }
 
@@ -874,7 +874,7 @@ h4 {
 .iam-select:focus,
 .iam-textarea:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(31, 107, 75, 0.12);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
 
 .iam-textarea {
