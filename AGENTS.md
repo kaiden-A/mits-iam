@@ -64,8 +64,8 @@ npm run build                 # Next production build
   `workflow_dispatch`. It deploys by digest, never by tag, and never runs
   migrations. Run `npm run db:upgrade` manually. The workflow is pinned to
   `main`; renaming the branch breaks it.
-- CI is `.github/workflows/ci.yml`: ruff, pyright, pytest, eslint, tsc, and a
-  production Next build.
+- CI is not configured. Run `npm run lint`, `npm run typecheck`, `npm run test`,
+  and `npm run build` locally before merging.
 - `COOKIE_SECURE=true` in production. `iam_session` is correct for Vercel;
   Firebase Hosting strips anything except `__session`.
 - One-time setup, env vars, and rollback: `docs/deployment.md`.

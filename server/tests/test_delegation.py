@@ -8,6 +8,7 @@ from app.services.delegation_services import (
     _assert_role_allowed,
     _manageable_roles,
     apply_role,
+    resolve_app,
 )
 from app.services.errors import ForbiddenError, InvalidError
 from app.services.zitadel import ZitadelClient
@@ -65,6 +66,44 @@ def test_client_ids_from_claims_covers_azp_and_audience() -> None:
     assert ZitadelClient.client_ids_from_claims(claims) == ["warden-client", "project-id"]
     assert ZitadelClient.client_ids_from_claims({"aud": "solo"}) == ["solo"]
     assert ZitadelClient.client_ids_from_claims({}) == []
+
+
+class _FakeDb:
+    """Returns the app whose client_id the statement asks for."""
+
+    def __init__(self, apps: list[RegisteredApp]) -> None:
+        self.apps = apps
+
+    def scalar(self, statement):
+        params = statement.compile().params
+        wanted = next(iter(params.values()), None)
+        for app in self.apps:
+            if app.client_id == wanted:
+                return app
+        return None
+
+
+def test_resolve_app_prefers_client_id_over_the_project_audience() -> None:
+    warden = _app()
+    other = RegisteredApp(
+        zitadel_app_id="other-app",
+        client_id="test-client",
+        name="test",
+        slug="test",
+        allowed_role_keys=[],
+        assignable_role_keys=[],
+        delegator_role_keys=[],
+        redirect_uris=[],
+    )
+    # The old unordered IN query could pick `other` first and hand the caller
+    # the wrong app's empty delegation config.
+    db = _FakeDb([other, warden])
+    claims = {
+        "client_id": "warden-client",
+        "aud": ["test-client", "warden-client", "project-id"],
+    }
+    resolved = resolve_app(db, claims)  # type: ignore[arg-type]
+    assert resolved.client_id == "warden-client"
 
 
 def test_apply_role_is_additive_and_idempotent() -> None:

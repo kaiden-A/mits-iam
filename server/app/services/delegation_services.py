@@ -94,14 +94,17 @@ def resolve_app(db: DbSession, claims: dict[str, Any]) -> RegisteredApp:
     source.
     """
     candidates = ZitadelClient.client_ids_from_claims(claims)
-    app = None
-    if candidates:
+    # Zitadel puts EVERY app in the project into `aud`. Only `azp` / `client_id`
+    # identifies the app a token was actually issued to. Match the candidates
+    # in order instead of using an unordered `IN` query, which could select a
+    # different app in the same project.
+    for candidate in candidates:
         app = db.scalar(
-            select(RegisteredApp).where(RegisteredApp.client_id.in_(candidates))
+            select(RegisteredApp).where(RegisteredApp.client_id == candidate)
         )
-    if app is None:
-        raise UnauthorizedError("Token tidak dikaitkan dengan aplikasi berdaftar.")
-    return app
+        if app is not None:
+            return app
+    raise UnauthorizedError("Token tidak dikaitkan dengan aplikasi berdaftar.")
 
 
 def identify(

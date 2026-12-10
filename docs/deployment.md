@@ -10,8 +10,11 @@ a rewrite to the API; migrations are a deliberate manual step.
 | Image | Docker Hub `$DOCKERHUB_USERNAME/<APP_NAME>`, tag `sha-<short-commit>` |
 | Client | Vercel `sin1` (`client/vercel.json`), `API_ORIGIN` set to the Cloud Run URL |
 | Database | Neon Postgres, schema `mits_iam` |
-| CI | `.github/workflows/ci.yml` — ruff, pyright, pytest, lint, tsc, build |
 | CD | `.github/workflows/cd.yml` — push `main` + `server/**`, digest deploy |
+
+There is no CI workflow. Run `npm run lint`, `npm run typecheck`, `npm run test`,
+and `npm run build` locally before merging; a green deploy does not prove the
+code is correct.
 
 CD never runs Alembic. Run migrations yourself against the target database:
 
@@ -25,11 +28,13 @@ Settings → Secrets and variables → Actions:
 
 | Kind | Name | Value |
 |---|---|---|
-| Variable | `APP_NAME` | Cloud Run service name, e.g. `mits-iam` |
-| Variable | `GCP_REGION` | optional; defaults to `asia-southeast1` |
+| Variable | `APP_NAME` | Cloud Run service name, e.g. `mits-iam-server` |
 | Secret | `DOCKERHUB_USERNAME` | Docker Hub account |
 | Secret | `DOCKERHUB_TOKEN` | Docker Hub access token (read/write) |
 | Secret | `GCP_SA_KEY` | service-account JSON key |
+
+The deploy region is hardcoded to `asia-southeast1` in `cd.yml`; `GCP_REGION`
+is not read as a repository variable.
 
 The deployer service account needs `roles/run.admin` and
 `roles/iam.serviceAccountUser` (to deploy as the Cloud Run runtime service
