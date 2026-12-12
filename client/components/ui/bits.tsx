@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { initials, roleTone, stateLabel, stateTone, titleCase } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const AVATAR_COLORS = ["#0f766e", "#366b88", "#8a611d", "#7a4f6d", "#a94732", "#3f6e5e"];
+const AVATAR_COLORS = ["#0f766e", "#366b88", "#8a611d", "#7a4f6d", "#a94732", "#2f6f69"];
 
 function avatarColor(name: string): string {
   const total = [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0);

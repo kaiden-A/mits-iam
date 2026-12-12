@@ -6,9 +6,9 @@
   --bg: #f4f0e6;
   --surface: #fffdf8;
   --surface-2: #faf6ec;
-  --ink: #17251e;
-  --ink-2: #304038;
-  --muted: #6d786f;
+  --ink: #12211f;
+  --ink-2: #2a3c39;
+  --muted: #5f706e;
   --line: #e3ddcf;
   --line-strong: #cfc7b5;
   --green: #0f766e;
@@ -20,7 +20,7 @@
   --blue-soft: #e6f0f5;
   --red: #a94732;
   --red-soft: #f7e6e0;
-  --shadow: 0 1px 2px rgba(23, 37, 30, 0.04), 0 12px 28px rgba(23, 37, 30, 0.05);
+  --shadow: 0 1px 2px rgba(18, 33, 31, 0.04), 0 12px 28px rgba(18, 33, 31, 0.05);
   --radius: 14px;
   --radius-sm: 10px;
 }
@@ -76,9 +76,21 @@ h4 {
   background: rgba(15, 118, 110, 0.18);
 }
 
+.iam-rail ::selection,
+.iam-login-aside ::selection,
+.iam-code-wrap ::selection {
+  background: rgba(255, 255, 255, 0.28);
+}
+
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+.iam-rail :focus-visible,
+.iam-login-aside :focus-visible,
+.iam-code-wrap :focus-visible {
+  outline-color: var(--gold-soft);
 }
 
 /* ----------------------------------------------------------------- shell */
@@ -91,8 +103,8 @@ h4 {
 .iam-rail {
   width: 264px;
   flex: none;
-  background: #12231b;
-  color: #eef2e9;
+  background: #0f766e;
+  color: #fff;
   padding: 22px 14px 18px;
   display: flex;
   flex-direction: column;
@@ -113,15 +125,38 @@ h4 {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: var(--gold);
-  color: #12231b;
+  background: var(--surface);
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 19px;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+  padding: 3px;
+  box-shadow: 0 0 0 1px rgba(18, 33, 31, 0.08), 0 2px 6px rgba(6, 24, 22, 0.12);
   flex: none;
+  overflow: hidden;
+}
+
+.iam-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.iam-school-crest {
+  display: inline-grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 0 0 1px rgba(18, 33, 31, 0.12), 0 1px 2px rgba(18, 33, 31, 0.1);
+  flex: none;
+  overflow: hidden;
+}
+
+.iam-school-crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
 }
 
 .iam-brand-text {
@@ -137,7 +172,7 @@ h4 {
 
 .iam-brand-text span {
   display: block;
-  color: #9fb3a5;
+  color: #d9eeeb;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.12em;
@@ -151,7 +186,7 @@ h4 {
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #7f9587;
+  color: #dcefec;
 }
 
 .iam-rail-nav {
@@ -160,13 +195,45 @@ h4 {
   gap: 3px;
 }
 
+.iam-rail-school {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 6px 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.iam-rail-school-text {
+  min-width: 0;
+}
+
+.iam-rail-school-text strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: #fff;
+}
+
+.iam-rail-school-text span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d9eeeb;
+  margin-top: 2px;
+}
+
 .iam-rail-link {
   display: flex;
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
   border-radius: 9px;
-  color: #c5d2c7;
+  color: #d9eeeb;
   font-size: 13.5px;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -177,18 +244,18 @@ h4 {
 }
 
 .iam-rail-link.is-active {
-  background: #1e3b2c;
+  background: var(--green-dark);
   color: #fff;
-  box-shadow: inset 3px 0 0 var(--gold);
+  box-shadow: inset 3px 0 0 var(--gold-soft);
 }
 
 .iam-rail-link svg {
-  color: #93a99a;
+  color: #c4e0dc;
   flex: none;
 }
 
 .iam-rail-link.is-active svg {
-  color: var(--gold);
+  color: var(--gold-soft);
 }
 
 .iam-rail-bottom {
@@ -221,14 +288,14 @@ h4 {
 .iam-rail-user-text span {
   display: block;
   font-size: 10.5px;
-  color: #9fb3a5;
+  color: #d9eeeb;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .iam-rail-logout {
-  color: #9fb3a5;
+  color: #d9eeeb;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: transparent;
   border-radius: 8px;
@@ -249,7 +316,7 @@ h4 {
   margin: 10px 8px 0;
   font-size: 10.5px;
   line-height: 1.55;
-  color: #7f9587;
+  color: #dcefec;
 }
 
 .iam-main {
@@ -331,7 +398,7 @@ h4 {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  font-size: 15px;
+  padding: 2px;
 }
 
 .iam-rail-scrim {
@@ -639,7 +706,7 @@ h4 {
 .iam-badge--green {
   background: var(--green-soft);
   color: var(--green-dark);
-  border-color: #cfe2d5;
+  border-color: #cbe4e1;
 }
 
 .iam-badge--gold {
@@ -682,7 +749,7 @@ h4 {
 
 .iam-chip--green {
   background: var(--green-soft);
-  border-color: #cfe2d5;
+  border-color: #cbe4e1;
   color: var(--green-dark);
 }
 
@@ -710,6 +777,10 @@ h4 {
   font-weight: 600;
   letter-spacing: 0.01em;
   flex: none;
+}
+
+.iam-rail .iam-avatar {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
 }
 
 .iam-avatar--sm {
@@ -867,7 +938,7 @@ h4 {
 
 .iam-input::placeholder,
 .iam-textarea::placeholder {
-  color: #a8b0a8;
+  color: #859592;
 }
 
 .iam-input:focus,
@@ -1054,7 +1125,7 @@ h4 {
 
 .iam-alert--success {
   background: var(--green-soft);
-  border-color: #cfe2d5;
+  border-color: #cbe4e1;
 }
 
 .iam-alert-body {
@@ -1181,7 +1252,7 @@ h4 {
 .iam-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 26, 20, 0.55);
+  background: rgba(8, 28, 26, 0.55);
   backdrop-filter: blur(3px);
   z-index: 60;
   animation: iam-fade 0.15s ease;
@@ -1199,7 +1270,7 @@ h4 {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 30px 80px rgba(10, 20, 15, 0.25);
+  box-shadow: 0 30px 80px rgba(6, 24, 22, 0.25);
   padding: 22px;
   animation: iam-pop 0.16s ease;
 }
@@ -1279,8 +1350,8 @@ h4 {
 }
 
 .iam-code {
-  background: #12231b;
-  color: #dce8dd;
+  background: #0f766e;
+  color: #eaf7f5;
   border-radius: 10px;
   padding: 14px;
   font-family: var(--font-mono);
@@ -1288,7 +1359,7 @@ h4 {
   line-height: 1.7;
   overflow: auto;
   white-space: pre;
-  border: 1px solid #243b2d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   margin: 0;
 }
 
@@ -1301,15 +1372,15 @@ h4 {
   gap: 5px;
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #e8f0e9;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
   font-size: 10px;
   cursor: pointer;
 }
 
 .iam-copy-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.32);
 }
 
 .iam-mono {
@@ -1336,8 +1407,8 @@ h4 {
 .iam-login-aside {
   position: relative;
   overflow: hidden;
-  background: #12231b;
-  color: #eef2e9;
+  background: #0f766e;
+  color: #fff;
   padding: 46px;
   display: flex;
   flex-direction: column;
@@ -1351,10 +1422,10 @@ h4 {
   width: 430px;
   height: 430px;
   border-radius: 50%;
-  border: 1px solid rgba(199, 154, 69, 0.28);
+  border: 1px solid rgba(246, 237, 217, 0.3);
   right: -170px;
   bottom: -170px;
-  box-shadow: 0 0 0 60px rgba(199, 154, 69, 0.04), 0 0 0 120px rgba(199, 154, 69, 0.03);
+  box-shadow: 0 0 0 60px rgba(246, 237, 217, 0.06), 0 0 0 120px rgba(246, 237, 217, 0.04);
 }
 
 .iam-login-brand {
@@ -1380,7 +1451,7 @@ h4 {
 }
 
 .iam-login-copy > p {
-  color: #b9c7bb;
+  color: #e2f2f0;
   font-size: 13.5px;
   line-height: 1.75;
   margin: 0;
@@ -1399,19 +1470,19 @@ h4 {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  color: #d7e1d8;
+  color: #eaf7f5;
   font-size: 12.5px;
   line-height: 1.55;
 }
 
 .iam-login-points svg {
-  color: var(--gold);
+  color: var(--gold-soft);
   flex: none;
   margin-top: 2px;
 }
 
 .iam-login-foot {
-  color: #8fa695;
+  color: #e2f2f0;
   font-size: 10.5px;
   font-family: var(--font-mono);
   display: flex;
@@ -1446,6 +1517,34 @@ h4 {
   display: grid;
   place-items: center;
   margin-bottom: 18px;
+}
+
+.iam-login-school {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.iam-login-school-text {
+  min-width: 0;
+}
+
+.iam-login-school-text strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.iam-login-school-text span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .iam-login-card h1 {
@@ -1571,7 +1670,7 @@ h4 {
 .iam-app-card:hover {
   border-color: var(--green);
   transform: translateY(-1px);
-  box-shadow: 0 2px 3px rgba(23, 37, 30, 0.04), 0 16px 34px rgba(23, 37, 30, 0.08);
+  box-shadow: 0 2px 3px rgba(18, 33, 31, 0.04), 0 16px 34px rgba(18, 33, 31, 0.08);
 }
 
 .iam-app-card-head {
@@ -1797,7 +1896,7 @@ h4 {
     top: 0;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    box-shadow: 24px 0 60px rgba(10, 20, 15, 0.25);
+    box-shadow: 24px 0 60px rgba(6, 24, 22, 0.25);
   }
 
   .iam-rail.is-open {
@@ -1808,7 +1907,7 @@ h4 {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(15, 26, 20, 0.45);
+    background: rgba(8, 28, 26, 0.45);
     z-index: 29;
   }
 

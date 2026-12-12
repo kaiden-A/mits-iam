@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { LogoMark, SchoolCrest } from "@/components/Brand";
 import { Avatar, Badge, Spinner } from "@/components/ui/bits";
 import { apiPost, ApiError } from "@/lib/api-client";
 import { titleCase } from "@/lib/format";
@@ -72,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }}
       >
         <div className="iam-row">
-          <span className="iam-brand-mark">M</span>
+          <LogoMark size={34} />
           <Spinner label="Memuatkan akaun" />
         </div>
       </div>
@@ -154,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className={cn("iam-rail", open && "is-open")} aria-label="Navigasi utama">
         <div>
           <Link href="/" className="iam-rail-brand">
-            <span className="iam-brand-mark">M</span>
+            <LogoMark />
             <span className="iam-brand-text">
               <strong>MITS IAM</strong>
               <span>Konsol Identiti</span>
@@ -179,6 +180,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
+
+          <div className="iam-rail-school">
+            <SchoolCrest height={30} />
+            <span className="iam-rail-school-text">
+              <strong>Sekolah MITS</strong>
+              <span>Profesionalis Quranik</span>
+            </span>
+          </div>
         </div>
 
         <div className="iam-rail-bottom">
@@ -219,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {open ? <X size={17} /> : <Menu size={17} />}
             </button>
             <Link href="/" className="iam-mobile-brand" onClick={() => setOpen(false)}>
-              <span className="iam-brand-mark">M</span>
+              <LogoMark size={30} />
               MITS IAM
             </Link>
             <span className="iam-topbar-context">

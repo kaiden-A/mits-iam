@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Check, Lock, ShieldCheck } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 
+import { LogoMark, SchoolCrest } from "@/components/Brand";
 import { LoginAction } from "@/components/LoginAction";
 
 export const metadata: Metadata = {
@@ -56,7 +57,7 @@ export default async function LoginPage({
     <main className="iam-login">
       <aside className="iam-login-aside">
         <div className="iam-login-brand">
-          <span className="iam-brand-mark">M</span>
+          <LogoMark size={44} />
           <span className="iam-brand-text">
             <strong style={{ color: "#fff" }}>MITS IAM</strong>
             <span>Konsol Identiti</span>
@@ -64,7 +65,7 @@ export default async function LoginPage({
         </div>
 
         <div className="iam-login-copy">
-          <p className="iam-eyebrow" style={{ color: "var(--gold)" }}>
+          <p className="iam-eyebrow" style={{ color: "var(--gold-soft)" }}>
             Log masuk
           </p>
           <h2>Satu akaun untuk semua sistem MITS.</h2>
@@ -89,9 +90,13 @@ export default async function LoginPage({
 
       <section className="iam-login-main">
         <div className="iam-login-card">
-          <span className="iam-login-icon">
-            <ShieldCheck size={22} />
-          </span>
+          <div className="iam-login-school">
+            <SchoolCrest height={52} />
+            <span className="iam-login-school-text">
+              <strong>Sekolah MITS</strong>
+              <span>Profesionalis Quranik</span>
+            </span>
+          </div>
           <h1>Log masuk ke MITS IAM</h1>
           <p>Gunakan akaun MITS anda untuk meneruskan.</p>
 
